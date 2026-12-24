@@ -21,19 +21,39 @@ python native/cuda/build.py --ffmpeg build/video-sdk/sdk --cuda "C:/path/to/cuda
 
 ## Linux
 
-Linux 发行版环境差异较大，仓库不提供也不跟踪 Linux 预构建二进制，需要在当前机器上从源码编译 `native/cuda/linux-x64/render`。
+Linux 发行版环境差异极大，本仓库不提供预构建二进制，需要在当前机器上从源码编译 `native/cuda/linux-x64/render`。
 
 ### 运行依赖
 
-以下依赖的具体版本随发行版、显卡和驱动而定，本项目不固定版本号：
+具体包名以实际发行版为准：
 
-- NVIDIA 驱动及 CUDA 驱动库（WSL2 使用宿主机的 NVIDIA 驱动库，例如 `libcuda.so.1` 可被系统动态链接器找到）；
+- NVIDIA 驱动及 CUDA 驱动库（WSL2 使用宿主机驱动，请勿根据常规教程安装 CUDA 驱动）；
 - 带 NVRTC 的 CUDA Toolkit：需要 `cuda.h`、`nvrtc.h` 以及 `libnvrtc`、`libnvrtc-builtins` 动态库；
 - C++17 编译器（如 `g++`）、`make`、`pkg-config` 或 `pkgconf`；
-- FFmpeg 开发库：`libavformat`、`libavcodec`、`libavutil`（含 CUDA 头文件，如 `libavutil/hwcontext_cuda.h`），并可通过 `pkg-config` 查询；
-- 运行时 `ffmpeg` / `ffprobe` 可执行文件，且当前 FFmpeg 构建支持 `cuda` hwaccel（或对应 NVDEC）和所需编码器。
+- FFmpeg 开发库：`libavformat`、`libavcodec`、`libavutil`（含 CUDA 头文件，如 `libavutil/hwcontext_cuda.h`）；
+- 运行时 `ffmpeg` / `ffprobe` 可执行文件，需支持 `cuda` hwaccel（或对应 NVDEC）和所需编码器。
 
-可用以下命令检查环境（只作能力检查，不绑定版本号）：
+对于 Debian / Ubuntu 及其衍生发行版，建议自行从 NVIDIA 官方源安装 CUDA。发行版源内的版本通常过于老旧且不支持最新架构的显卡（除非你确定那几个版本支持）。
+
+Debian 13：
+
+```bash
+sudo apt install -y build-essential pkg-config ffmpeg libavformat-dev libavcodec-dev libavutil-dev
+```
+
+Ubuntu 26.04 LTS：
+
+```bash
+sudo apt install -y build-essential pkg-config ffmpeg libavformat-dev libavcodec-dev libavutil-dev
+```
+
+Arch Linux：
+
+```bash
+sudo pacman -S --needed base-devel pkgconf ffmpeg cuda
+```
+
+安装完成后可使用以下命令检查：
 
 ```bash
 ffmpeg -hide_banner -hwaccels
