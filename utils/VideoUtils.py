@@ -1020,7 +1020,7 @@ def render_complete_full_video(
                     if game_type != "maimai" or full_last_clip or style_config.get('options', {}).get('content_use_video_bg'):
                         raise CudaExport.Unsupported("当前游戏、动态曲目背景或完整末曲设置需要常规合成")
                     if not CudaExport.available():
-                        raise CudaExport.Unsupported("未找到 Windows x64 NVIDIA 驱动或随包合成器")
+                        raise CudaExport.Unsupported("未找到 NVIDIA 驱动或随包合成器")
                     job = dict(style=style_config, main=main_configs, intro=intro_configs, ending=ending_configs)
                     stats = CudaExport.render(
                         job, assets, directory / f"{username}_FULL_VIDEO.mp4", video_res, video_fps,

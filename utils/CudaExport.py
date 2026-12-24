@@ -1,5 +1,6 @@
 """Full-video NVDEC/CUDA/NVENC export. Static art is prepared once per scene."""
 from dataclasses import dataclass
+import ctypes.util
 import json
 import math
 import os
@@ -19,13 +20,38 @@ from utils.style_config import resolve_bgm
 from utils.theme_artifacts import validate_image_style
 
 
-RENDERER = Path(__file__).resolve().parents[1] / "native/cuda/windows-x64/render.exe"
+if sys.platform == "win32":
+    RENDERER = Path(__file__).resolve().parents[1] / "native/cuda/windows-x64/render.exe"
+else:
+    RENDERER = Path(__file__).resolve().parents[1] / "native/cuda/linux-x64/render"
+
+
+def _linux_cuda_driver_available():
+    candidates = [
+        Path("/usr/lib/wsl/lib/libcuda.so.1"),
+        Path("/usr/lib/x86_64-linux-gnu/libcuda.so.1"),
+        Path("/usr/lib64/libcuda.so.1"),
+        Path("/usr/lib/libcuda.so.1"),
+        Path("/usr/local/cuda/lib64/libcuda.so.1"),
+    ]
+    for entry in os.environ.get("LD_LIBRARY_PATH", "").split(os.pathsep):
+        if entry:
+            candidates.append(Path(entry) / "libcuda.so.1")
+    if any(path.is_file() for path in candidates):
+        return True
+    return bool(ctypes.util.find_library("cuda"))
 
 
 def available():
-    return (sys.platform == "win32" and sys.maxsize > 2**32 and platform.machine().lower() in ("amd64", "x86_64")
-            and RENDERER.is_file()
-            and (Path(os.environ.get("SystemRoot", "C:/Windows")) / "System32/nvcuda.dll").is_file())
+    if sys.platform == "win32":
+        return (sys.maxsize > 2**32 and platform.machine().lower() in ("amd64", "x86_64")
+                and RENDERER.is_file()
+                and (Path(os.environ.get("SystemRoot", "C:/Windows")) / "System32/nvcuda.dll").is_file())
+    if sys.platform.startswith("linux"):
+        return (sys.maxsize > 2**32 and platform.machine().lower() in ("x86_64", "amd64")
+                and RENDERER.is_file() and os.access(RENDERER, os.X_OK)
+                and _linux_cuda_driver_available())
+    return False
 
 
 class Unsupported(ValueError):
