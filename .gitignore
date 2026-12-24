@@ -220,6 +220,10 @@ outputs/
 !static/metadata_release_config.json
 !static/oauth_public_clients.json
 
+# Locally built Linux native renderer (depends on system FFmpeg/CUDA ABI).
+/native/cuda/linux-x64/
+/native/cuda/linux-x64/render
+
 # Local development scripts and internal asset notes.
 /db_utils/test_database_schema.py
 /scripts/build_import_templates.mjs

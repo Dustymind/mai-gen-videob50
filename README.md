@@ -173,6 +173,8 @@ UX优化：
 
         使用`sudo apt-get install ffmpeg`安装ffmpeg。
 
+        如需使用实验性 NVIDIA 原生导出，还需要 FFmpeg 开发库（`libavformat`、`libavcodec`、`libavutil` 的 pkg-config 文件）、C++17 编译器、`pkg-config`/`pkgconf` 以及带 NVRTC 的 CUDA Toolkit；具体包名与版本以当前发行版为准，并需自行编译 Linux 渲染器，详见 [native/cuda/README.md](native/cuda/README.md)。
+
     - macOS:
 
         推荐先安装 [Homebrew](https://brew.sh/)，然后执行 `brew install ffmpeg`。
@@ -310,6 +312,8 @@ UX优化：
 - Q：视频生成速度缓慢
 
     Windows x64 的 NVIDIA 用户可在「生成完整视频」手动选择「NVIDIA 零拷贝（实验性）」，并选 P4（均衡）或 P1（速度优先）。适用于 maimai 静态曲目背景和显卡可硬解的 8 位 H.264、HEVC、VP9、AV1。导出可能因驱动、显存或素材失败，页面会显示原因并改用较慢的 CPU 模式。使用随包程序无需安装 CUDA Toolkit。[兼容条件与构建说明](native/cuda/README.md)
+
+    Linux 用户不提供预构建渲染器，需要按 [兼容条件与构建说明](native/cuda/README.md) 自行编译 `native/cuda/linux-x64/render`，具体依赖版本以当前发行版为准。
 
     输出目录已有编号片段时，默认复用这些片段。勾选「强制覆盖」可从原始素材直接生成成片。逐段导出、低内存模式、动态曲目背景和需要自动识别圆心的宽幅素材使用原有渲染流程。
 
