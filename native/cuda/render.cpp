@@ -68,6 +68,21 @@ static AVPixelFormat cuda_format(AVCodecContext*, const AVPixelFormat* options) 
     for (; *options!=AV_PIX_FMT_NONE; ++options) if (*options==AV_PIX_FMT_CUDA) return *options;
     return AV_PIX_FMT_NONE;
 }
+static const AVCodec* hardware_decoder(AVCodecID id) {
+    // Prefer FFmpeg's native decoders: they support the av*_nvdec hwaccels.
+    // Distribution FFmpeg builds may otherwise select software decoders such as
+    // libdav1d/libvpx-vp9, which ignore get_format and return software frames.
+    const char* preferred = nullptr;
+    switch (id) {
+        case AV_CODEC_ID_H264: preferred = "h264"; break;
+        case AV_CODEC_ID_HEVC: preferred = "hevc"; break;
+        case AV_CODEC_ID_VP9: preferred = "vp9"; break;
+        case AV_CODEC_ID_AV1: preferred = "av1"; break;
+        default: break;
+    }
+    const AVCodec* decoder = preferred ? avcodec_find_decoder_by_name(preferred) : nullptr;
+    return decoder ? decoder : avcodec_find_decoder(id);
+}
 
 class VideoSource {
     Input input;
@@ -108,7 +123,7 @@ public:
         int idx = av_find_best_stream(raw,AVMEDIA_TYPE_VIDEO,-1,-1,nullptr,0);
         check(idx,"find video track");
         stream = raw->streams[idx];
-        auto* decoder = avcodec_find_decoder(stream->codecpar->codec_id);
+        auto* decoder = hardware_decoder(stream->codecpar->codec_id);
         if (!decoder) throw std::runtime_error("Decoder unavailable");
         codec.reset(required(avcodec_alloc_context3(decoder)));
         check(avcodec_parameters_to_context(codec.get(),stream->codecpar),"video parameters");
